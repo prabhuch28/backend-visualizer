@@ -30,6 +30,9 @@ const storyLanguages = [
     { value: 'Mandarin Chinese', label: 'Mandarin Chinese' },
     { value: 'Hindi', label: 'Hindi' },
     { value: 'Japanese', label: 'Japanese' },
+    { value: 'Gujarati', label: 'Gujarati' },
+    { value: 'Telugu', label: 'Telugu' },
+    { value: 'Kannada', label: 'Kannada' },
 ];
 
 export default function CodeVisualizerPage() {
