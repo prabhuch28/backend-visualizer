@@ -22,6 +22,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { handleSignUp } from "@/lib/actions";
+import { useTransition } from "react";
+import { Loader } from "lucide-react";
+import { useRouter } from "next/navigation";
+
 
 const formSchema = z.object({
     name: z.string().min(2, { message: "Name must be at least 2 characters." }),
@@ -31,6 +36,9 @@ const formSchema = z.object({
 
 export default function SignupPage() {
     const { toast } = useToast();
+    const router = useRouter();
+    const [isPending, startTransition] = useTransition();
+
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
         defaultValues: {
@@ -41,11 +49,29 @@ export default function SignupPage() {
     });
 
     function onSubmit(values: z.infer<typeof formSchema>) {
-        console.log(values);
-        toast({
-            title: "Account Created (Mock)",
-            description: "In a real app, you would be logged in and redirected.",
-        });
+      startTransition(async () => {
+        const formData = new FormData();
+        formData.append("email", values.email);
+        formData.append("password", values.password);
+        // The 'name' field is in the form but not used by Firebase email/password auth by default.
+        // You might want to use it to update the user's profile later.
+
+        const result = await handleSignUp(formData);
+
+        if (result.error) {
+            toast({
+                variant: "destructive",
+                title: "Sign Up Failed",
+                description: result.error,
+            });
+        } else {
+            toast({
+                title: "Account Created",
+                description: "You have successfully signed up.",
+            });
+            router.push("/dashboard");
+        }
+      });
     }
 
 
@@ -99,10 +125,11 @@ export default function SignupPage() {
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
+            <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90" disabled={isPending}>
+              {isPending && <Loader className="mr-2 h-4 w-4 animate-spin" />}
               Create an account
             </Button>
-            <Button variant="outline" className="w-full">
+            <Button variant="outline" className="w-full" disabled>
               Sign up with Google
             </Button>
           </form>

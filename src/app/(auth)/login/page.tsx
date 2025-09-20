@@ -22,6 +22,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { handleSignIn } from "@/lib/actions";
+import { useTransition } from "react";
+import { Loader } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 const formSchema = z.object({
   email: z.string().email({ message: "Invalid email address." }),
@@ -30,6 +34,9 @@ const formSchema = z.object({
 
 export default function LoginPage() {
     const { toast } = useToast();
+    const router = useRouter();
+    const [isPending, startTransition] = useTransition();
+
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
         defaultValues: {
@@ -39,10 +46,26 @@ export default function LoginPage() {
     });
 
     function onSubmit(values: z.infer<typeof formSchema>) {
-        console.log(values);
-        toast({
-            title: "Logged In (Mock)",
-            description: "In a real app, you would be redirected.",
+        startTransition(async () => {
+            const formData = new FormData();
+            formData.append("email", values.email);
+            formData.append("password", values.password);
+
+            const result = await handleSignIn(formData);
+
+            if (result.error) {
+                toast({
+                    variant: "destructive",
+                    title: "Login Failed",
+                    description: result.error,
+                });
+            } else {
+                toast({
+                    title: "Logged In",
+                    description: "You have successfully logged in.",
+                });
+                router.push("/dashboard");
+            }
         });
     }
 
@@ -83,10 +106,11 @@ export default function LoginPage() {
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full">
+            <Button type="submit" className="w-full" disabled={isPending}>
+              {isPending && <Loader className="mr-2 h-4 w-4 animate-spin" />}
               Login
             </Button>
-            <Button variant="outline" className="w-full">
+            <Button variant="outline" className="w-full" disabled>
               Login with Google
             </Button>
           </form>

@@ -1,18 +1,48 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState } from "react";
-import { Bot, Menu, Mountain } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { Bot, LogOut, Menu } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { NAV_LINKS, type NavLink } from "@/lib/constants";
+import { useAuth } from "@/hooks/use-auth";
+import { handleSignOut } from "@/lib/actions";
+import { useToast } from "@/hooks/use-toast";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+
 
 export default function Header() {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const pathname = usePathname();
+  const { user } = useAuth();
+  const [isPending, startTransition] = useTransition();
+  const { toast } = useToast();
+  const router = useRouter();
+
+
+  const onSignOut = () => {
+    startTransition(async () => {
+        const result = await handleSignOut();
+        if(result.success) {
+            toast({ title: "Logged Out", description: "You have been successfully logged out." });
+            router.push("/");
+        } else {
+            toast({ variant: "destructive", title: "Logout Failed", description: result.error });
+        }
+    });
+  }
 
   const NavContent = ({ isMobile = false }: { isMobile?: boolean }) => (
     <>
@@ -71,12 +101,38 @@ export default function Header() {
           </SheetContent>
         </Sheet>
         <div className="flex items-center gap-2">
-            <Button asChild variant="ghost">
-                <Link href="/login">Login</Link>
-            </Button>
-            <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
-                <Link href="/signup">Sign Up</Link>
-            </Button>
+            {user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="secondary" size="icon" className="rounded-full">
+                    <Avatar>
+                        <AvatarImage src={user.photoURL ?? ''} alt={user.displayName ?? user.email ?? ''} />
+                        <AvatarFallback>{user.email?.[0].toUpperCase()}</AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuLabel>{user.email}</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => router.push('/dashboard')}>Dashboard</DropdownMenuItem>
+                  <DropdownMenuItem disabled>Settings</DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={onSignOut} disabled={isPending}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Log out</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <>
+                <Button asChild variant="ghost">
+                    <Link href="/login">Login</Link>
+                </Button>
+                <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
+                    <Link href="/signup">Sign Up</Link>
+                </Button>
+              </>
+            )}
         </div>
       </div>
     </header>
