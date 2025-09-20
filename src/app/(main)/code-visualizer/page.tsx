@@ -15,6 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 import { handleVisualizeCode } from '@/lib/actions';
 import type { VisualizeCodeStructureOutput } from '@/ai/flows/visualize-code-structure';
 import { Separator } from '@/components/ui/separator';
+import Image from 'next/image';
 
 const formSchema = z.object({
   code: z.string().min(20, { message: "Please enter some code to visualize (min. 20 characters)." }),
@@ -160,10 +161,19 @@ export default function CodeVisualizerPage() {
                         <CardTitle className="font-headline">3D Visualization</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="aspect-video w-full bg-muted rounded-lg flex items-center justify-center p-4">
-                            <p className="text-center text-muted-foreground text-sm">
-                            {result.visualization || "3D visualization would appear here."}
-                            </p>
+                        <div className="aspect-video w-full bg-muted rounded-lg flex items-center justify-center p-4 relative">
+                            {result.visualization ? (
+                              <Image 
+                                src={result.visualization}
+                                alt="Code visualization"
+                                fill
+                                className="object-contain"
+                              />
+                            ) : (
+                              <p className="text-center text-muted-foreground text-sm">
+                                3D visualization would appear here.
+                              </p>
+                            )}
                         </div>
                     </CardContent>
                 </Card>
