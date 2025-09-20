@@ -3,6 +3,8 @@
 import { simplifyConcept, type SimplifyConceptInput } from "@/ai/flows/simplify-backend-concepts";
 import { suggestCodeImprovements, type SuggestCodeImprovementsInput } from "@/ai/flows/suggest-code-improvements";
 import { generateApiDiagram, type GenerateApiDiagramInput } from "@/ai/flows/generate-api-diagram";
+import { visualizeCodeStructure, type VisualizeCodeStructureInput } from "@/ai/flows/visualize-code-structure";
+
 import { cookies } from "next/headers";
 
 export async function handleSimplifyConcept(input: SimplifyConceptInput) {
@@ -37,6 +39,18 @@ export async function handleGenerateApiDiagram(input: GenerateApiDiagramInput) {
         return { data: null, error: errorMessage };
     }
 }
+
+export async function handleVisualizeCodeStructure(input: VisualizeCodeStructureInput) {
+    try {
+        const result = await visualizeCodeStructure(input);
+        return { data: result, error: null };
+    } catch (e) {
+        console.error(e);
+        const errorMessage = e instanceof Error ? e.message : "An unexpected error occurred. Please try again.";
+        return { data: null, error: errorMessage };
+    }
+}
+
 
 // Mock implementation of handleSignUp
 export async function handleSignUp(data: FormData) {

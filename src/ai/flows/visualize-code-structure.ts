@@ -1,9 +1,9 @@
 'use server';
 /**
- * @fileOverview A code visualization AI agent.
+ * @fileOverview A code visualization and suggestion AI agent.
  *
- * - visualizeCodeStructure - A function that handles the code visualization process.
- * - VisualizeCodeStructureInput - The input type for the visualizeCodestructure function.
+ * - visualizeCodeStructure - A function that handles the code visualization and suggestion process.
+ * - VisualizeCodeStructureInput - The input type for the visualizeCodeStructure function.
  * - VisualizeCodeStructureOutput - The return type for the visualizeCodestructure function.
  */
 
@@ -25,6 +25,8 @@ const VisualizeCodeStructureOutputSchema = z.object({
     .describe(
       'An image of the 3D visualization of the code structure, as a data URI or URL.'
     ),
+  bugSuggestions: z.string().describe('Suggestions for fixing potential bugs in the code.'),
+  codeSuggestions: z.string().describe('Suggestions for improving the code quality and practices.'),
 });
 export type VisualizeCodeStructureOutput = z.infer<
   typeof VisualizeCodeStructureOutputSchema
@@ -39,11 +41,13 @@ export async function visualizeCodeStructure(
 const prompt = ai.definePrompt({
   name: 'visualizeCodeStructurePrompt',
   input: {schema: VisualizeCodeStructureInputSchema},
-  prompt: `You are an expert software architect specializing in classifying code structure.
+  prompt: `You are an expert software architect specializing in code analysis, bug detection, and code quality improvement.
 
-You will receive backend code in a specific programming language. Your task is to:
-1. Analyze the code's structure (e.g., simple, complex, monolithic, microservices-oriented, data-heavy, algorithmic, REST API).
-2. Select the most appropriate image ID from the available options that visually represents this structure.
+You will receive backend code in a specific programming language. Your task is to perform the following actions:
+1.  **Analyze Code Structure**: Examine the code's overall architecture (e.g., simple, complex, monolithic, microservices-oriented, data-heavy, algorithmic, REST API).
+2.  **Select Image ID**: Choose the most appropriate image ID from the available options that visually represents this structure.
+3.  **Identify Bugs**: Analyze the code for potential bugs, security vulnerabilities, or logical errors. Provide a summary of these issues in the 'bugSuggestions' field. If no bugs are found, state "No obvious bugs found."
+4.  **Suggest Improvements**: Provide actionable suggestions for improving the code's quality, performance, readability, and adherence to best practices in the 'codeSuggestions' field.
 
 Available Image IDs and their descriptions:
 ${CODE_VISUALIZATION_IMAGES.map(
@@ -54,7 +58,14 @@ Language: {{{language}}}
 Code:
 '''{{{code}}}'''
 
-Return ONLY the JSON object with the "imageId" field. Do not include any other text, markdown formatting, or explanations. For example: { "imageId": "..." }`,
+Return ONLY a single JSON object with "imageId", "bugSuggestions", and "codeSuggestions" fields. Do not include any other text, markdown formatting, or explanations.
+For example:
+{
+  "imageId": "simple-flow",
+  "bugSuggestions": "The database connection is not properly closed, which could lead to resource leaks.",
+  "codeSuggestions": "Consider using a connection pool for managing database connections to improve performance. The API response could also be standardized."
+}
+`,
 });
 
 const visualizeCodeStructureFlow = ai.defineFlow(
@@ -80,7 +91,7 @@ const visualizeCodeStructureFlow = ai.defineFlow(
         throw new Error(`AI returned invalid JSON: ${textOutput}`);
     }
     
-    if (!parsedOutput.imageId) {
+    if (!parsedOutput.imageId || !parsedOutput.bugSuggestions || !parsedOutput.codeSuggestions) {
         throw new Error('AI response is missing required fields.');
     }
 
@@ -94,6 +105,8 @@ const visualizeCodeStructureFlow = ai.defineFlow(
 
     return {
       visualization: selectedImage.url,
+      bugSuggestions: parsedOutput.bugSuggestions,
+      codeSuggestions: parsedOutput.codeSuggestions,
     };
   }
 );
