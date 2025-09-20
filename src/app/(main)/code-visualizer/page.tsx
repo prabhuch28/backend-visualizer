@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Bug, Code, Lightbulb, Loader, Sparkles, Wand2 } from 'lucide-react';
+import { Bug, Lightbulb, Loader, Sparkles, Wand2 } from 'lucide-react';
 import Image from 'next/image';
 
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { handleVisualizeCodeStructure } from '@/lib/actions';
 import type { VisualizeCodeStructureOutput } from '@/ai/flows/visualize-code-structure';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const formSchema = z.object({
   code: z.string().min(20, { message: "Please enter some code to visualize (min. 20 characters)." }),
@@ -164,32 +165,20 @@ export default function CodeVisualizerPage() {
                           </div>
                       </CardContent>
                   </Card>
-                  <Card className="animate-in fade-in-50 duration-700">
-                      <CardHeader className="flex flex-row items-center gap-3 space-y-0">
-                          <Bug className="h-6 w-6 text-destructive" />
-                          <CardTitle className="font-headline">Bug Suggestions</CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                          <div className="bg-muted rounded-lg p-4">
-                              <p className="text-sm text-foreground whitespace-pre-wrap font-sans">
-                                  {result.bugSuggestions}
-                              </p>
-                          </div>
-                      </CardContent>
-                  </Card>
-                  <Card className="animate-in fade-in-50 duration-1000">
-                      <CardHeader className="flex flex-row items-center gap-3 space-y-0">
-                          <Lightbulb className="h-6 w-6 text-accent" />
-                          <CardTitle className="font-headline">Code Suggestions</CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                          <div className="bg-muted rounded-lg p-4">
-                              <p className="text-sm text-foreground whitespace-pre-wrap font-sans">
-                                  {result.codeSuggestions}
-                              </p>
-                          </div>
-                      </CardContent>
-                  </Card>
+                  <Alert variant="destructive" className="animate-in fade-in-50 duration-700">
+                      <Bug className="h-4 w-4" />
+                      <AlertTitle className="font-headline">Bug Suggestions</AlertTitle>
+                      <AlertDescription className="whitespace-pre-wrap font-sans">
+                        {result.bugSuggestions}
+                      </AlertDescription>
+                  </Alert>
+                   <Alert className="animate-in fade-in-50 duration-1000 border-accent text-accent-foreground">
+                        <Lightbulb className="h-4 w-4 text-accent" />
+                        <AlertTitle className="font-headline text-accent">Code Suggestions</AlertTitle>
+                        <AlertDescription className="whitespace-pre-wrap font-sans text-accent-foreground/80">
+                            {result.codeSuggestions}
+                        </AlertDescription>
+                    </Alert>
                 </div>
               )}
           </div>
