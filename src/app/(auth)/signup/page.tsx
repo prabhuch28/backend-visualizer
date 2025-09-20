@@ -53,9 +53,7 @@ export default function SignupPage() {
         const formData = new FormData();
         formData.append("email", values.email);
         formData.append("password", values.password);
-        // The 'name' field is in the form but not used by Firebase email/password auth by default.
-        // You might want to use it to update the user's profile later.
-
+        
         const result = await handleSignUp(formData);
 
         if (result.error) {
@@ -70,6 +68,7 @@ export default function SignupPage() {
                 description: "You have successfully signed up.",
             });
             router.push("/dashboard");
+            router.refresh(); // Refresh to ensure server session is recognized
         }
       });
     }

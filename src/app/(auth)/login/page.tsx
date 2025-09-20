@@ -26,6 +26,8 @@ import { handleSignIn } from "@/lib/actions";
 import { useTransition } from "react";
 import { Loader } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { auth } from "@/lib/firebase";
+import { signInWithEmailAndPassword } from "firebase/auth";
 
 const formSchema = z.object({
   email: z.string().email({ message: "Invalid email address." }),
@@ -47,24 +49,38 @@ export default function LoginPage() {
 
     function onSubmit(values: z.infer<typeof formSchema>) {
         startTransition(async () => {
-            const formData = new FormData();
-            formData.append("email", values.email);
-            formData.append("password", values.password);
+            try {
+                // 1. Client-side validation with Firebase
+                await signInWithEmailAndPassword(auth, values.email, values.password);
 
-            const result = await handleSignIn(formData);
+                // 2. If client-side is OK, call server action to set cookie
+                const formData = new FormData();
+                formData.append("email", values.email);
+                // No need to send password to server for this flow
+                
+                const result = await handleSignIn(formData);
 
-            if (result.error) {
+                if (result.error) {
+                     toast({
+                        variant: "destructive",
+                        title: "Login Failed",
+                        description: result.error,
+                    });
+                } else {
+                    toast({
+                        title: "Logged In",
+                        description: "You have successfully logged in.",
+                    });
+                    router.push("/dashboard");
+                    router.refresh(); // Refresh to ensure server session is recognized
+                }
+            } catch (error: any) {
+                // Handle client-side auth errors (e.g., wrong password)
                 toast({
                     variant: "destructive",
                     title: "Login Failed",
-                    description: result.error,
+                    description: "Invalid credentials. Please check your email and password.",
                 });
-            } else {
-                toast({
-                    title: "Logged In",
-                    description: "You have successfully logged in.",
-                });
-                router.push("/dashboard");
             }
         });
     }
