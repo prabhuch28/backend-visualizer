@@ -72,7 +72,7 @@ const visualizeCodeStructureFlow = ai.defineFlow(
       prompt: `Generate a visually appealing, abstract 3D visualization of the following ${input.language} code's structure and flow. Use a dark theme with vibrant, glowing lines and nodes to represent the code's architecture.
 
 Code:
-${'\'\'\''}${input.code}${'\'\'\''}`,
+'''${input.code}'''`,
     });
 
     const [suggestions, image] = await Promise.all([
