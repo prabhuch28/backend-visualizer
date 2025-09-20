@@ -13,6 +13,7 @@ import {z} from 'genkit';
 const VisualizeCodeStructureInputSchema = z.object({
   code: z.string().describe('The backend code to explain.'),
   language: z.string().describe('The programming language of the code.'),
+  storyLanguage: z.string().describe('The language for the output story.'),
 });
 export type VisualizeCodeStructureInput = z.infer<
   typeof VisualizeCodeStructureInputSchema
@@ -36,14 +37,14 @@ const prompt = ai.definePrompt({
   input: {schema: VisualizeCodeStructureInputSchema},
   output: {schema: VisualizeCodeStructureOutputSchema},
   prompt: `You are an expert storyteller who explains code to beginners.
-Analyze the provided code and explain what it does in the form of a simple story.
+Analyze the provided code and explain what it does in the form of a simple story, written in {{{storyLanguage}}}.
 Use analogies and avoid technical jargon as much as possible.
 
-Language: {{{language}}}
+Code Language: {{{language}}}
 Code:
 '''{{{code}}}'''
 
-Generate a story about this code.
+Generate a story about this code in {{{storyLanguage}}}.
 `,
 });
 

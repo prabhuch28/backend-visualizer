@@ -19,7 +19,18 @@ import type { VisualizeCodeStructureOutput } from '@/ai/flows/visualize-code-str
 const formSchema = z.object({
   code: z.string().min(20, { message: "Please enter some code to analyze (min. 20 characters)." }),
   language: z.string({ required_error: "Please select a language." }),
+  storyLanguage: z.string({ required_error: "Please select a story language." }),
 });
+
+const storyLanguages = [
+    { value: 'English', label: 'English' },
+    { value: 'Spanish', label: 'Spanish' },
+    { value: 'French', label: 'French' },
+    { value: 'German', label: 'German' },
+    { value: 'Mandarin Chinese', label: 'Mandarin Chinese' },
+    { value: 'Hindi', label: 'Hindi' },
+    { value: 'Japanese', label: 'Japanese' },
+];
 
 export default function CodeVisualizerPage() {
   const { toast } = useToast();
@@ -31,6 +42,7 @@ export default function CodeVisualizerPage() {
     defaultValues: {
       code: "",
       language: undefined,
+      storyLanguage: 'English',
     },
   });
 
@@ -57,7 +69,7 @@ export default function CodeVisualizerPage() {
             Code Story Generator
           </h1>
           <p className="text-muted-foreground md:text-xl max-w-3xl mx-auto">
-            Paste your backend code and let AI explain it to you as a story.
+            Paste your backend code and let AI explain it to you as a story in any language.
           </p>
         </div>
 
@@ -75,7 +87,7 @@ export default function CodeVisualizerPage() {
                       name="language"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Language</FormLabel>
+                          <FormLabel>Code Language</FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
                               <SelectTrigger>
@@ -88,6 +100,30 @@ export default function CodeVisualizerPage() {
                               <SelectItem value="java">Java (Spring Boot)</SelectItem>
                               <SelectItem value="go">Go (net/http)</SelectItem>
                               <SelectItem value="rust">Rust (actix-web, axum)</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                     <FormField
+                      control={form.control}
+                      name="storyLanguage"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Story Language</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select a story language" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {storyLanguages.map((lang) => (
+                                <SelectItem key={lang.value} value={lang.value}>
+                                    {lang.label}
+                                </SelectItem>
+                              ))}
                             </SelectContent>
                           </Select>
                           <FormMessage />
