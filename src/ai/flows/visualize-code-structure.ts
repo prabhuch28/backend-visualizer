@@ -3,8 +3,8 @@
  * @fileOverview A code visualization AI agent.
  *
  * - visualizeCodeStructure - A function that handles the code visualization process.
- * - VisualizeCodeStructureInput - The input type for the visualizeCodeStructure function.
- * - VisualizeCodeStructureOutput - The return type for the visualizeCodeStructure function.
+ * - VisualizeCodeStructureInput - The input type for the visualizeCodestructure function.
+ * - VisualizeCodeStructureOutput - The return type for the visualizeCodestructure function.
  */
 
 import {ai} from '@/ai/genkit';
@@ -65,18 +65,27 @@ const visualizeCodeStructureFlow = ai.defineFlow(
     outputSchema: VisualizeCodeStructureOutputSchema,
   },
   async input => {
-    // Using a placeholder image to avoid billing issues with Imagen API.
-    const imagePromise = Promise.resolve({ 
-        visualization: 'https://picsum.photos/seed/code-viz/1200/800'
+    const suggestionsPromise = prompt(input);
+    
+    const imagePromise = ai.generate({
+      model: 'googleai/imagen-4.0-fast-generate-001',
+      prompt: `Generate a visually appealing, abstract 3D visualization of the following ${input.language} code's structure and flow. Use a dark theme with vibrant, glowing lines and nodes to represent the code's architecture.
+
+Code:
+${'\'\'\''}${input.code}${'\'\'\''}`,
     });
 
     const [suggestions, image] = await Promise.all([
-      prompt(input),
-      imagePromise
+      suggestionsPromise,
+      imagePromise,
     ]);
+
+    if (!image.media.url) {
+      throw new Error('Image generation failed.');
+    }
     
     return {
-      visualization: image.visualization,
+      visualization: image.media.url,
       ...suggestions.output!,
     };
   }
