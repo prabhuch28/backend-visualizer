@@ -13,7 +13,7 @@ export const NAV_LINKS: NavLink[] = [
     { href: "/tutorials", label: "Tutorials", icon: PlayCircle },
     { href: "/playground", label: "Playground", icon: Code },
     { href: "/concept-simplifier", label: "Simplifier", icon: BotMessageSquare },
-    { href: "/code-visualizer", label: "Visualizer", icon: Wand2 },
+    { href: "/code-visualizer", label: "Code Story", icon: Wand2 },
     { href: "/api-visualizer", label: "API Visualizer", icon: Waypoints },
     { href: "/docs", label: "Docs", icon: Library },
 ];

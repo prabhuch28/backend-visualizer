@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Bug, Lightbulb, Loader, Sparkles, Wand2 } from 'lucide-react';
+import { Loader, Sparkles, Wand2, Bot } from 'lucide-react';
 import Image from 'next/image';
 
 import { Button } from '@/components/ui/button';
@@ -15,10 +15,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { handleVisualizeCodeStructure } from '@/lib/actions';
 import type { VisualizeCodeStructureOutput } from '@/ai/flows/visualize-code-structure';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const formSchema = z.object({
-  code: z.string().min(20, { message: "Please enter some code to visualize (min. 20 characters)." }),
+  code: z.string().min(20, { message: "Please enter some code to analyze (min. 20 characters)." }),
   language: z.string({ required_error: "Please select a language." }),
 });
 
@@ -42,7 +41,7 @@ export default function CodeVisualizerPage() {
       if (error) {
         toast({
           variant: 'destructive',
-          title: 'Error generating visualization',
+          title: 'Error generating story',
           description: error,
         });
       } else {
@@ -52,13 +51,13 @@ export default function CodeVisualizerPage() {
   }
 
     return (
-      <div className="container mx-auto max-w-7xl py-12 px-4 md:px-6">
+      <div className="container mx-auto max-w-4xl py-12 px-4 md:px-6">
         <div className="space-y-4 text-center mb-12">
           <h1 className="font-headline text-4xl font-bold tracking-tighter sm:text-5xl">
-            Code Visualizer & Suggester
+            Code Story Generator
           </h1>
           <p className="text-muted-foreground md:text-xl max-w-3xl mx-auto">
-            Paste your backend code to get a 3D visualization of its structure and AI-powered suggestions.
+            Paste your backend code and let AI explain it to you as a story.
           </p>
         </div>
 
@@ -116,7 +115,7 @@ export default function CodeVisualizerPage() {
                       {isPending ? (
                         <><Loader className="mr-2 h-4 w-4 animate-spin" /> Analyzing...</>
                       ) : (
-                        <><Sparkles className="mr-2 h-4 w-4" /> Visualize & Suggest</>
+                        <><Sparkles className="mr-2 h-4 w-4" /> Tell me a Story</>
                       )}
                     </Button>
                   </form>
@@ -131,55 +130,28 @@ export default function CodeVisualizerPage() {
                       {isPending ? (
                           <>
                               <Loader className="h-16 w-16 animate-spin text-primary" />
-                              <p className="mt-4 text-muted-foreground">Analyzing your code...</p>
+                              <p className="mt-4 text-muted-foreground">Writing your code story...</p>
                           </>
                       ) : (
                           <>
                               <Wand2 className="h-16 w-16 text-muted-foreground/50" />
-                              <h3 className="mt-4 font-headline text-xl font-semibold">Visualization & Suggestions</h3>
-                              <p className="mt-2 text-muted-foreground">Your code visualization and suggestions will appear here.</p>
+                              <h3 className="mt-4 font-headline text-xl font-semibold">Your Code Story</h3>
+                              <p className="mt-2 text-muted-foreground">The explanation of your code will appear here.</p>
                           </>
                       )}
                   </Card>
               )}
 
               {result && (
-                <div className="space-y-6">
-                  <Card className="animate-in fade-in-50 duration-500">
-                      <CardHeader className="flex flex-row items-center gap-3 space-y-0">
-                          <Wand2 className="h-6 w-6 text-primary" />
-                          <CardTitle className="font-headline">3D Visualization</CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                          <div className="aspect-video w-full bg-muted rounded-lg flex items-center justify-center p-4 relative">
-                              {result.visualization ? (
-                                <Image 
-                                  src={result.visualization}
-                                  alt="Code visualization"
-                                  fill
-                                  className="object-contain"
-                                />
-                              ) : (
-                                <p className="text-muted-foreground">Could not generate visualization.</p>
-                              )}
-                          </div>
-                      </CardContent>
-                  </Card>
-                  <Alert variant="destructive" className="animate-in fade-in-50 duration-700">
-                      <Bug className="h-4 w-4" />
-                      <AlertTitle className="font-headline">Bug Suggestions</AlertTitle>
-                      <AlertDescription className="whitespace-pre-wrap font-sans">
-                        {result.bugSuggestions}
-                      </AlertDescription>
-                  </Alert>
-                   <Alert className="animate-in fade-in-50 duration-1000 border-accent text-accent-foreground">
-                        <Lightbulb className="h-4 w-4 text-accent" />
-                        <AlertTitle className="font-headline text-accent">Code Suggestions</AlertTitle>
-                        <AlertDescription className="whitespace-pre-wrap font-sans text-accent-foreground/80">
-                            {result.codeSuggestions}
-                        </AlertDescription>
-                    </Alert>
-                </div>
+                <Card className="animate-in fade-in-50 duration-500">
+                    <CardHeader className="flex flex-row items-center gap-3">
+                        <Bot className="h-8 w-8 text-primary" />
+                        <CardTitle className="font-headline">The Story of Your Code</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="whitespace-pre-wrap leading-relaxed">{result.codeStory}</p>
+                    </CardContent>
+                </Card>
               )}
           </div>
         </div>
