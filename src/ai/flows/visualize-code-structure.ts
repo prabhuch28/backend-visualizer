@@ -45,19 +45,6 @@ export async function visualizeCodeStructure(
 const prompt = ai.definePrompt({
   name: 'visualizeCodeStructurePrompt',
   input: {schema: VisualizeCodeStructureInputSchema},
-  output: {
-    schema: z.object({
-      imageId: z
-        .enum(imageOptions as [string, ...string[]])
-        .describe('The ID of the most appropriate visualization image.'),
-      bugSuggestions: z
-        .string()
-        .describe('Suggestions for potential bugs in the code.'),
-      codeSuggestions: z
-        .string()
-        .describe('Suggestions for improving the code.'),
-    }),
-  },
   prompt: `You are an expert software architect specializing in identifying potential issues in code and classifying code structure.
 
 You will receive backend code in a specific programming language. Your tasks are to:
@@ -72,7 +59,9 @@ ${CODE_VISUALIZATION_IMAGES.map(
 
 Language: {{{language}}}
 Code:
-'''{{{code}}}'''`,
+'''{{{code}}}'''
+
+Return your analysis as a JSON object with the following structure: { "imageId": "...", "bugSuggestions": "...", "codeSuggestions": "..." }`,
 });
 
 const visualizeCodeStructureFlow = ai.defineFlow(
@@ -82,24 +71,32 @@ const visualizeCodeStructureFlow = ai.defineFlow(
     outputSchema: VisualizeCodeStructureOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
-
-    if (!output) {
-      throw new Error('AI failed to provide an analysis.');
+    const response = await prompt(input);
+    const textOutput = response.text;
+    
+    let parsedOutput;
+    try {
+        parsedOutput = JSON.parse(textOutput);
+    } catch(e) {
+        throw new Error(`AI returned invalid JSON: ${textOutput}`);
     }
     
+    if (!parsedOutput.imageId || !parsedOutput.bugSuggestions || !parsedOutput.codeSuggestions) {
+        throw new Error('AI response is missing required fields.');
+    }
+
     const selectedImage = CODE_VISUALIZATION_IMAGES.find(
-      img => img.id === output.imageId
+      img => img.id === parsedOutput.imageId
     );
 
     if (!selectedImage) {
-      throw new Error(`AI selected an invalid imageId: ${output.imageId}`);
+      throw new Error(`AI selected an invalid imageId: ${parsedOutput.imageId}`);
     }
 
     return {
       visualization: selectedImage.url,
-      bugSuggestions: output.bugSuggestions,
-      codeSuggestions: output.codeSuggestions,
+      bugSuggestions: parsedOutput.bugSuggestions,
+      codeSuggestions: parsedOutput.codeSuggestions,
     };
   }
 );
