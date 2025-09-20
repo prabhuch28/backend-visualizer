@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { DragDropContext, Droppable, Draggable, DropResult } from 'react-beautiful-dnd';
 import { Card, CardContent } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { ArrowRight, Database, GripVertical, KeyRound, Mail, Network, Trash2 } from "lucide-react";
+import { ArrowRight, Database, GripVertical, KeyRound, Mail, Network, Trash2, FileText, UploadCloud, Warehouse, Clock } from "lucide-react";
 import { Button } from '@/components/ui/button';
 
 const initialComponents = [
@@ -12,6 +12,10 @@ const initialComponents = [
   { id: 'db-query', name: "Database Query", icon: Database },
   { id: 'auth', name: "Auth Middleware", icon: KeyRound },
   { id: 'email', name: "Email Service", icon: Mail },
+  { id: 'logger', name: "Logger", icon: FileText },
+  { id: 'file-storage', name: "File Storage", icon: UploadCloud },
+  { id: 'cache', name: "Cache", icon: Warehouse },
+  { id: 'scheduled-task', name: "Scheduled Task", icon: Clock },
 ];
 
 const PlaygroundPage = () => {
