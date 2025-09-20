@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { BotMessageSquare, Code, Compass, Home, LayoutDashboard, Library, PlayCircle } from "lucide-react";
+import { BotMessageSquare, Code, Compass, Home, LayoutDashboard, Library, PlayCircle, Waypoints } from "lucide-react";
 
 export type NavLink = {
   href: string;
@@ -14,5 +14,6 @@ export const NAV_LINKS: NavLink[] = [
     { href: "/playground", label: "Playground", icon: Code },
     { href: "/concept-simplifier", label: "Simplifier", icon: BotMessageSquare },
     { href: "/code-visualizer", label: "Visualizer", icon: Compass },
+    { href: "/api-visualizer", label: "API Visualizer", icon: Waypoints },
     { href: "/docs", label: "Docs", icon: Library },
 ];

@@ -2,6 +2,7 @@
 
 import { simplifyConcept, type SimplifyConceptInput } from "@/ai/flows/simplify-backend-concepts";
 import { visualizeCodeStructure, type VisualizeCodeStructureInput } from "@/ai/flows/visualize-code-structure";
+import { generateApiDiagram, type GenerateApiDiagramInput } from "@/ai/flows/generate-api-diagram";
 import { cookies } from "next/headers";
 
 export async function handleSimplifyConcept(input: SimplifyConceptInput) {
@@ -23,6 +24,17 @@ export async function handleVisualizeCode(input: VisualizeCodeStructureInput) {
       console.error(e);
       const errorMessage = e instanceof Error ? e.message : "An unexpected error occurred. Please try again.";
       return { data: null, error: errorMessage };
+    }
+}
+
+export async function handleGenerateApiDiagram(input: GenerateApiDiagramInput) {
+    try {
+        const result = await generateApiDiagram(input);
+        return { data: result, error: null };
+    } catch (e) {
+        console.error(e);
+        const errorMessage = e instanceof Error ? e.message : "An unexpected error occurred. Please try again.";
+        return { data: null, error: errorMessage };
     }
 }
 
