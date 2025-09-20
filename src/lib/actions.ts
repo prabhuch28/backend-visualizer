@@ -1,7 +1,7 @@
 "use server";
 
 import { simplifyConcept, type SimplifyConceptInput } from "@/ai/flows/simplify-backend-concepts";
-import { visualizeCodeStructure, type VisualizeCodeStructureInput } from "@/ai/flows/visualize-code-structure";
+import { suggestCodeImprovements, type SuggestCodeImprovementsInput } from "@/ai/flows/suggest-code-improvements";
 import { generateApiDiagram, type GenerateApiDiagramInput } from "@/ai/flows/generate-api-diagram";
 import { cookies } from "next/headers";
 
@@ -16,9 +16,9 @@ export async function handleSimplifyConcept(input: SimplifyConceptInput) {
   }
 }
 
-export async function handleVisualizeCode(input: VisualizeCodeStructureInput) {
+export async function handleSuggestCodeImprovements(input: SuggestCodeImprovementsInput) {
     try {
-      const result = await visualizeCodeStructure(input);
+      const result = await suggestCodeImprovements(input);
       return { data: result, error: null };
     } catch (e) {
       console.error(e);

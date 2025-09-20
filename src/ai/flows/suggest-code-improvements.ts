@@ -22,7 +22,7 @@ export type SuggestCodeImprovementsInput = z.infer<
 const SuggestCodeImprovementsOutputSchema = z.object({
   suggestions: z
     .string()
-    .describe('Suggestions for improving the provided code.'),
+    .describe('A detailed explanation of the code, including suggestions for improving it.'),
 });
 export type SuggestCodeImprovementsOutput = z.infer<
   typeof SuggestCodeImprovementsOutputSchema
@@ -38,12 +38,12 @@ const prompt = ai.definePrompt({
   name: 'suggestCodeImprovementsPrompt',
   input: {schema: SuggestCodeImprovementsInputSchema},
   output: {schema: SuggestCodeImprovementsOutputSchema},
-  prompt: `You are a code improvement expert. Analyze the following code and provide suggestions for improvements.
+  prompt: `You are a code improvement expert. Analyze the following code and provide a detailed explanation of what it does, followed by suggestions for improvements. Structure your response clearly.
 
 Language: {{language}}
 Code: {{{code}}}
 
-Suggestions:`,
+Explanation and Suggestions:`,
 });
 
 const suggestCodeImprovementsFlow = ai.defineFlow(

@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Cuboid, Loader, Sparkles } from 'lucide-react';
+import { Lightbulb, Loader, Sparkles } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,19 +12,18 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { handleVisualizeCode } from '@/lib/actions';
-import type { VisualizeCodeStructureOutput } from '@/ai/flows/visualize-code-structure';
-import Image from 'next/image';
+import { handleSuggestCodeImprovements } from '@/lib/actions';
+import type { SuggestCodeImprovementsOutput } from '@/ai/flows/suggest-code-improvements';
 
 const formSchema = z.object({
-  code: z.string().min(20, { message: "Please enter some code to visualize (min. 20 characters)." }),
+  code: z.string().min(20, { message: "Please enter some code to analyze (min. 20 characters)." }),
   language: z.string({ required_error: "Please select a language." }),
 });
 
-export default function CodeVisualizerPage() {
+export default function CodeSuggesterPage() {
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
-  const [result, setResult] = useState<VisualizeCodeStructureOutput | null>(null);
+  const [result, setResult] = useState<SuggestCodeImprovementsOutput | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -37,11 +36,11 @@ export default function CodeVisualizerPage() {
   function onSubmit(values: z.infer<typeof formSchema>) {
     setResult(null);
     startTransition(async () => {
-      const { data, error } = await handleVisualizeCode(values);
+      const { data, error } = await handleSuggestCodeImprovements(values);
       if (error) {
         toast({
           variant: 'destructive',
-          title: 'Error visualizing code',
+          title: 'Error getting suggestions',
           description: error,
         });
       } else {
@@ -54,10 +53,10 @@ export default function CodeVisualizerPage() {
     <div className="container mx-auto max-w-7xl py-12 px-4 md:px-6">
       <div className="space-y-4 text-center mb-12">
         <h1 className="font-headline text-4xl font-bold tracking-tighter sm:text-5xl">
-          Code Visualizer
+          AI Code Suggester
         </h1>
         <p className="text-muted-foreground md:text-xl max-w-3xl mx-auto">
-          Paste your backend code to generate a 3D visualization of its structure.
+          Paste your backend code to get AI-powered explanations and improvement suggestions.
         </p>
       </div>
 
@@ -113,9 +112,9 @@ export default function CodeVisualizerPage() {
                   />
                   <Button type="submit" disabled={isPending} className="w-full">
                     {isPending ? (
-                      <><Loader className="mr-2 h-4 w-4 animate-spin" /> Visualizing...</>
+                      <><Loader className="mr-2 h-4 w-4 animate-spin" /> Analyzing...</>
                     ) : (
-                      <><Sparkles className="mr-2 h-4 w-4" /> Visualize Code</>
+                      <><Sparkles className="mr-2 h-4 w-4" /> Get Suggestions</>
                     )}
                   </Button>
                 </form>
@@ -125,18 +124,20 @@ export default function CodeVisualizerPage() {
         </div>
 
         <div className="space-y-8">
-            {isPending && (
-                <Card className="min-h-[500px] flex flex-col justify-center items-center">
-                    <Loader className="h-16 w-16 animate-spin text-primary" />
-                    <p className="mt-4 text-muted-foreground">Generating visualization...</p>
-                </Card>
-            )}
-
-            {!isPending && !result && (
+            {(isPending || !result) && (
                 <Card className="min-h-[500px] flex flex-col justify-center items-center text-center p-8 border-dashed">
-                    <Cuboid className="h-16 w-16 text-muted-foreground/50" />
-                    <h3 className="mt-4 font-headline text-xl font-semibold">Visualization Output</h3>
-                    <p className="mt-2 text-muted-foreground">Your code visualization will appear here.</p>
+                    {isPending ? (
+                        <>
+                            <Loader className="h-16 w-16 animate-spin text-primary" />
+                            <p className="mt-4 text-muted-foreground">Analyzing your code...</p>
+                        </>
+                    ) : (
+                        <>
+                            <Lightbulb className="h-16 w-16 text-muted-foreground/50" />
+                            <h3 className="mt-4 font-headline text-xl font-semibold">Suggestions</h3>
+                            <p className="mt-2 text-muted-foreground">Your code explanation and suggestions will appear here.</p>
+                        </>
+                    )}
                 </Card>
             )}
 
@@ -144,23 +145,14 @@ export default function CodeVisualizerPage() {
               <div className="space-y-6">
                 <Card className="animate-in fade-in-50 duration-500">
                     <CardHeader className="flex flex-row items-center gap-3 space-y-0">
-                        <Cuboid className="h-6 w-6 text-primary" />
-                        <CardTitle className="font-headline">Code Structure Visualization</CardTitle>
+                        <Lightbulb className="h-6 w-6 text-primary" />
+                        <CardTitle className="font-headline">AI Suggestions</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="aspect-video w-full bg-muted rounded-lg flex items-center justify-center p-4 relative">
-                            {result.visualization ? (
-                              <Image 
-                                src={result.visualization}
-                                alt="Code visualization"
-                                fill
-                                className="object-contain"
-                              />
-                            ) : (
-                              <p className="text-center text-muted-foreground text-sm">
-                                3D visualization would appear here.
-                              </p>
-                            )}
+                        <div className="bg-muted rounded-lg p-4">
+                            <pre className="text-sm text-foreground whitespace-pre-wrap font-sans">
+                                {result.suggestions}
+                            </pre>
                         </div>
                     </CardContent>
                 </Card>
