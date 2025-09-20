@@ -9,6 +9,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import {CODE_VISUALIZATION_IMAGES} from '@/lib/code-visualization-images';
 
 const VisualizeCodeStructureInputSchema = z.object({
   code: z.string().describe('The backend code to visualize.'),
@@ -17,6 +18,8 @@ const VisualizeCodeStructureInputSchema = z.object({
 export type VisualizeCodeStructureInput = z.infer<
   typeof VisualizeCodeStructureInputSchema
 >;
+
+const imageOptions = CODE_VISUALIZATION_IMAGES.map(image => image.id);
 
 const VisualizeCodeStructureOutputSchema = z.object({
   visualization: z
@@ -42,20 +45,34 @@ export async function visualizeCodeStructure(
 const prompt = ai.definePrompt({
   name: 'visualizeCodeStructurePrompt',
   input: {schema: VisualizeCodeStructureInputSchema},
-  output: {schema: z.object({
-    bugSuggestions: z
-    .string()
-    .describe('Suggestions for potential bugs in the code.'),
-  codeSuggestions: z.string().describe('Suggestions for improving the code.'),
-  })},
-  prompt: `You are an expert software architect specializing in identifying potential issues in code.
+  output: {
+    schema: z.object({
+      imageId: z
+        .enum(imageOptions as [string, ...string[]])
+        .describe('The ID of the most appropriate visualization image.'),
+      bugSuggestions: z
+        .string()
+        .describe('Suggestions for potential bugs in the code.'),
+      codeSuggestions: z
+        .string()
+        .describe('Suggestions for improving the code.'),
+    }),
+  },
+  prompt: `You are an expert software architect specializing in identifying potential issues in code and classifying code structure.
 
-You will receive backend code in a specific programming language and will provide:
-1. Suggestions for potential bugs in the code.
-2. Suggestions for improving the code.
+You will receive backend code in a specific programming language. Your tasks are to:
+1. Provide suggestions for potential bugs.
+2. Provide suggestions for code improvements.
+3. Analyze the code's structure (e.g., simple, complex, monolithic, microservices-oriented, data-heavy, algorithmic) and select the most appropriate image ID from the available options that visually represents this structure.
+
+Available Image IDs and their descriptions:
+${CODE_VISUALIZATION_IMAGES.map(
+  img => `- ${img.id}: ${img.description}`
+).join('\n')}
 
 Language: {{{language}}}
-Code: {{{code}}}`,
+Code:
+'''{{{code}}}'''`,
 });
 
 const visualizeCodeStructureFlow = ai.defineFlow(
@@ -65,28 +82,24 @@ const visualizeCodeStructureFlow = ai.defineFlow(
     outputSchema: VisualizeCodeStructureOutputSchema,
   },
   async input => {
-    const suggestionsPromise = prompt(input);
-    
-    const imagePromise = ai.generate({
-      model: 'googleai/imagen-4.0-fast-generate-001',
-      prompt: `Generate a visually appealing, abstract 3D visualization of the following ${input.language} code's structure and flow. Use a dark theme with vibrant, glowing lines and nodes to represent the code's architecture.
+    const {output} = await prompt(input);
 
-Code:
-'''${input.code}'''`,
-    });
-
-    const [suggestions, image] = await Promise.all([
-      suggestionsPromise,
-      imagePromise,
-    ]);
-
-    if (!image.media.url) {
-      throw new Error('Image generation failed.');
+    if (!output) {
+      throw new Error('AI failed to provide an analysis.');
     }
     
+    const selectedImage = CODE_VISUALIZATION_IMAGES.find(
+      img => img.id === output.imageId
+    );
+
+    if (!selectedImage) {
+      throw new Error(`AI selected an invalid imageId: ${output.imageId}`);
+    }
+
     return {
-      visualization: image.media.url,
-      ...suggestions.output!,
+      visualization: selectedImage.url,
+      bugSuggestions: output.bugSuggestions,
+      codeSuggestions: output.codeSuggestions,
     };
   }
 );
