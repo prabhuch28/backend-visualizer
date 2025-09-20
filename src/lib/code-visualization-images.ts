@@ -26,7 +26,7 @@ export const CODE_VISUALIZATION_IMAGES = [
     },
     {
         "id": "rest-api",
-        "url": "https://i.imgur.com/L534G2e.png",
+        "url": "https://picsum.photos/seed/rest-api/600/400",
         "description": "Client-server communication representing a REST API. Use this for code that defines or uses RESTful endpoints."
     }
 ]
