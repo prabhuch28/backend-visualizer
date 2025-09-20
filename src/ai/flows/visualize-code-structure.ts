@@ -22,7 +22,7 @@ const VisualizeCodeStructureOutputSchema = z.object({
   visualization: z
     .string()
     .describe(
-      'An image of the 3D visualization of the code structure, as a data URI.'
+      'An image of the 3D visualization of the code structure, as a data URI or URL.'
     ),
   bugSuggestions: z
     .string()
@@ -65,22 +65,18 @@ const visualizeCodeStructureFlow = ai.defineFlow(
     outputSchema: VisualizeCodeStructureOutputSchema,
   },
   async input => {
+    // Using a placeholder image to avoid billing issues with Imagen API.
+    const imagePromise = Promise.resolve({ 
+        visualization: 'https://picsum.photos/seed/code-viz/1200/800'
+    });
+
     const [suggestions, image] = await Promise.all([
       prompt(input),
-      ai.generate({
-        model: 'googleai/imagen-4.0-fast-generate-001',
-        prompt: `Generate a photorealistic 3D visualization of the following code's architecture. The visualization should be abstract and conceptual, representing components, relationships, and data flow in a visually appealing way.
-
-Code:
-\`\`\`${input.language}
-${input.code}
-\`\`\`
-
-Focus on creating a beautiful and artistic representation, not a literal diagram. Use geometric shapes, light, and color to convey the structure.`,
-      }),
+      imagePromise
     ]);
+    
     return {
-      visualization: image.media.url,
+      visualization: image.visualization,
       ...suggestions.output!,
     };
   }
