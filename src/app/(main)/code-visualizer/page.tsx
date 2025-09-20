@@ -4,17 +4,16 @@ import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Bug, Code, Cuboid, Lightbulb, Loader, Sparkles } from 'lucide-react';
+import { Cuboid, Loader, Sparkles } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { handleVisualizeCode } from '@/lib/actions';
 import type { VisualizeCodeStructureOutput } from '@/ai/flows/visualize-code-structure';
-import { Separator } from '@/components/ui/separator';
 import Image from 'next/image';
 
 const formSchema = z.object({
@@ -50,18 +49,6 @@ export default function CodeVisualizerPage() {
       }
     });
   }
-  
-  const ResultCard = ({ icon: Icon, title, content }: { icon: React.ElementType, title: string, content: string | undefined }) => (
-    <Card className="animate-in fade-in-50 duration-500">
-        <CardHeader className="flex flex-row items-center gap-3 space-y-0">
-            <Icon className="h-6 w-6 text-primary" />
-            <CardTitle className="font-headline">{title}</CardTitle>
-        </CardHeader>
-        <CardContent>
-            <p className="text-sm text-muted-foreground whitespace-pre-wrap">{content || "No " + title.toLowerCase() + " available."}</p>
-        </CardContent>
-    </Card>
-  );
 
   return (
     <div className="container mx-auto max-w-7xl py-12 px-4 md:px-6">
@@ -70,7 +57,7 @@ export default function CodeVisualizerPage() {
           Code Visualizer
         </h1>
         <p className="text-muted-foreground md:text-xl max-w-3xl mx-auto">
-          Paste your backend code to generate a 3D visualization, find bugs, and get improvement suggestions.
+          Paste your backend code to generate a 3D visualization of its structure.
         </p>
       </div>
 
@@ -149,7 +136,7 @@ export default function CodeVisualizerPage() {
                 <Card className="min-h-[500px] flex flex-col justify-center items-center text-center p-8 border-dashed">
                     <Cuboid className="h-16 w-16 text-muted-foreground/50" />
                     <h3 className="mt-4 font-headline text-xl font-semibold">Visualization Output</h3>
-                    <p className="mt-2 text-muted-foreground">Your code visualization and suggestions will appear here.</p>
+                    <p className="mt-2 text-muted-foreground">Your code visualization will appear here.</p>
                 </Card>
             )}
 
@@ -158,7 +145,7 @@ export default function CodeVisualizerPage() {
                 <Card className="animate-in fade-in-50 duration-500">
                     <CardHeader className="flex flex-row items-center gap-3 space-y-0">
                         <Cuboid className="h-6 w-6 text-primary" />
-                        <CardTitle className="font-headline">3D Visualization</CardTitle>
+                        <CardTitle className="font-headline">Code Structure Visualization</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div className="aspect-video w-full bg-muted rounded-lg flex items-center justify-center p-4 relative">
@@ -177,9 +164,6 @@ export default function CodeVisualizerPage() {
                         </div>
                     </CardContent>
                 </Card>
-
-                <ResultCard icon={Bug} title="Bug Suggestions" content={result.bugSuggestions} />
-                <ResultCard icon={Lightbulb} title="Code Suggestions" content={result.codeSuggestions} />
               </div>
             )}
         </div>

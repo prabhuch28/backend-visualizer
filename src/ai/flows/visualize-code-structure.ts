@@ -25,10 +25,6 @@ const VisualizeCodeStructureOutputSchema = z.object({
     .describe(
       'An image of the 3D visualization of the code structure, as a data URI or URL.'
     ),
-  bugSuggestions: z
-    .string()
-    .describe('Suggestions for potential bugs in the code.'),
-  codeSuggestions: z.string().describe('Suggestions for improving the code.'),
 });
 export type VisualizeCodeStructureOutput = z.infer<
   typeof VisualizeCodeStructureOutputSchema
@@ -43,12 +39,11 @@ export async function visualizeCodeStructure(
 const prompt = ai.definePrompt({
   name: 'visualizeCodeStructurePrompt',
   input: {schema: VisualizeCodeStructureInputSchema},
-  prompt: `You are an expert software architect specializing in identifying potential issues in code and classifying code structure.
+  prompt: `You are an expert software architect specializing in classifying code structure.
 
-You will receive backend code in a specific programming language. Your tasks are to:
-1. Provide suggestions for potential bugs.
-2. Provide suggestions for code improvements.
-3. Analyze the code's structure (e.g., simple, complex, monolithic, microservices-oriented, data-heavy, algorithmic, REST API) and select the most appropriate image ID from the available options that visually represents this structure.
+You will receive backend code in a specific programming language. Your task is to:
+1. Analyze the code's structure (e.g., simple, complex, monolithic, microservices-oriented, data-heavy, algorithmic, REST API).
+2. Select the most appropriate image ID from the available options that visually represents this structure.
 
 Available Image IDs and their descriptions:
 ${CODE_VISUALIZATION_IMAGES.map(
@@ -59,7 +54,7 @@ Language: {{{language}}}
 Code:
 '''{{{code}}}'''
 
-Return your analysis as a JSON object with the following structure: { "imageId": "...", "bugSuggestions": "...", "codeSuggestions": "..." }`,
+Return your analysis as a JSON object with the following structure: { "imageId": "..." }`,
 });
 
 const visualizeCodeStructureFlow = ai.defineFlow(
@@ -79,7 +74,7 @@ const visualizeCodeStructureFlow = ai.defineFlow(
         throw new Error(`AI returned invalid JSON: ${textOutput}`);
     }
     
-    if (!parsedOutput.imageId || !parsedOutput.bugSuggestions || !parsedOutput.codeSuggestions) {
+    if (!parsedOutput.imageId) {
         throw new Error('AI response is missing required fields.');
     }
 
@@ -93,8 +88,6 @@ const visualizeCodeStructureFlow = ai.defineFlow(
 
     return {
       visualization: selectedImage.url,
-      bugSuggestions: parsedOutput.bugSuggestions,
-      codeSuggestions: parsedOutput.codeSuggestions,
     };
   }
 );
