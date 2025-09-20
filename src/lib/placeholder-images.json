@@ -1,3 +1,28 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero",
+      "description": "Abstract visualization of backend technology.",
+      "imageUrl": "https://picsum.photos/seed/backend-hero/1200/800",
+      "imageHint": "abstract technology"
+    },
+    {
+      "id": "tutorials",
+      "description": "A person learning at a computer.",
+      "imageUrl": "https://picsum.photos/seed/tutorials-feature/600/400",
+      "imageHint": "learning computer"
+    },
+    {
+      "id": "playground",
+      "description": "A person interacting with a digital interface.",
+      "imageUrl": "https://picsum.photos/seed/playground-feature/600/400",
+      "imageHint": "digital interface"
+    },
+    {
+      "id": "progress",
+      "description": "Charts and graphs showing progress.",
+      "imageUrl": "https://picsum.photos/seed/progress-feature/600/400",
+      "imageHint": "charts graphs"
+    }
+  ]
 }
