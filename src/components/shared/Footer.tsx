@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { Bot } from "lucide-react";
+import { BrainCircuit } from "lucide-react";
 
 export default function Footer() {
   return (
     <footer className="border-t bg-background/50">
       <div className="container mx-auto flex flex-col items-center justify-between gap-4 px-4 py-8 md:flex-row md:px-6">
         <div className="flex items-center gap-2">
-          <Bot className="h-7 w-7 text-primary" />
+          <BrainCircuit className="h-7 w-7 text-primary" />
           <span className="font-headline text-xl font-bold">BackEndVis</span>
         </div>
         <p className="text-sm text-muted-foreground">

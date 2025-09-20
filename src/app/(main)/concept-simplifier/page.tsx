@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Bot, Loader, Sparkles, User } from 'lucide-react';
+import { BrainCircuit, Loader, Sparkles, User } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -123,7 +123,7 @@ export default function ConceptSimplifierPage() {
       {isPending && (
          <Card className="mt-8">
             <CardHeader className="flex flex-row items-center gap-3">
-                <Bot className="h-8 w-8 text-primary" />
+                <BrainCircuit className="h-8 w-8 text-primary" />
                 <CardTitle className="font-headline">AI is thinking...</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -137,7 +137,7 @@ export default function ConceptSimplifierPage() {
       {result && (
         <Card className="mt-8 animate-in fade-in-50 duration-500">
             <CardHeader className="flex flex-row items-center gap-3">
-                <Bot className="h-8 w-8 text-primary" />
+                <BrainCircuit className="h-8 w-8 text-primary" />
                 <CardTitle className="font-headline">Simplified Explanation</CardTitle>
             </CardHeader>
             <CardContent>

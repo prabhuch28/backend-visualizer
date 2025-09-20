@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Bot } from 'lucide-react';
+import { BrainCircuit } from 'lucide-react';
 
 export default function AuthLayout({
   children,
@@ -13,7 +13,7 @@ export default function AuthLayout({
           href="/"
           className="flex items-center gap-2 text-lg font-semibold"
         >
-          <Bot className="h-7 w-7 text-primary" />
+          <BrainCircuit className="h-7 w-7 text-primary" />
           <span className="font-headline text-xl font-bold">BackEndVis</span>
         </Link>
       </div>

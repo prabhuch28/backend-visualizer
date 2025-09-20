@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Bot, LogOut, Menu } from "lucide-react";
+import { BrainCircuit, LogOut, Menu } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -69,7 +69,7 @@ export default function Header() {
         href="/"
         className="flex items-center gap-2 text-lg font-semibold md:text-base"
       >
-        <Bot className="h-7 w-7 text-primary" />
+        <BrainCircuit className="h-7 w-7 text-primary" />
         <span className="font-headline text-xl font-bold">BackEndVis</span>
       </Link>
       <nav className="hidden flex-col gap-6 text-lg font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-sm lg:gap-6">
@@ -90,7 +90,7 @@ export default function Header() {
                 className="flex items-center gap-2 text-lg font-semibold"
                 onClick={() => setIsSheetOpen(false)}
               >
-                <Bot className="h-7 w-7 text-primary" />
+                <BrainCircuit className="h-7 w-7 text-primary" />
                 <span className="font-headline text-xl font-bold">BackEndVis</span>
               </Link>
               <NavContent isMobile />

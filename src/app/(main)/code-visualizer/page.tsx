@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Loader, Sparkles, Wand2, Bot } from 'lucide-react';
+import { Loader, Sparkles, Wand2, BrainCircuit } from 'lucide-react';
 import Image from 'next/image';
 
 import { Button } from '@/components/ui/button';
@@ -116,7 +116,7 @@ export default function CodeVisualizerPage() {
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue placeholder="Select a story language" />
-                              </SelectTrigger>
+                              </Trigger>
                             </FormControl>
                             <SelectContent>
                               {storyLanguages.map((lang) => (
@@ -181,7 +181,7 @@ export default function CodeVisualizerPage() {
               {result && (
                 <Card className="animate-in fade-in-50 duration-500">
                     <CardHeader className="flex flex-row items-center gap-3">
-                        <Bot className="h-8 w-8 text-primary" />
+                        <BrainCircuit className="h-8 w-8 text-primary" />
                         <CardTitle className="font-headline">The Story of Your Code</CardTitle>
                     </CardHeader>
                     <CardContent>
