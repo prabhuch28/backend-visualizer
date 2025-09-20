@@ -20,6 +20,22 @@ const docsContent = [
     {
         title: "What is a Server Runtime?",
         content: "A server runtime is the environment in which your server-side code is executed. For JavaScript, a popular runtime is Node.js, which allows you to run JavaScript outside of a web browser. Other languages have their own runtimes and frameworks, like Django/Flask for Python or Spring Boot for Java.",
+    },
+    {
+        title: "Caching Strategies",
+        content: "Caching is the process of storing copies of files or data in a temporary storage location so that they can be accessed more quickly. Common strategies include in-memory caches (like Redis or Memcached) for speed, and distributed caches that span multiple servers for scalability. Caching can significantly reduce latency and database load.",
+    },
+    {
+        title: "Message Queues",
+        content: "A message queue is a form of asynchronous service-to-service communication used in serverless and microservices architectures. Messages are stored on the queue until they are processed and deleted. This pattern helps decouple services, so if one service is down, the other can continue to send messages to the queue without interruption.",
+    },
+    {
+        title: "GraphQL: An Alternative to REST",
+        content: "GraphQL is a query language for APIs and a runtime for fulfilling those queries with your existing data. It gives clients the power to ask for exactly what they need and nothing more, making it more efficient than traditional REST APIs where the server defines the data in each response.",
+    },
+    {
+        title: "Containerization with Docker",
+        content: "Containerization is the packaging of software code with all its necessary components like libraries, frameworks, and other dependencies into a single lightweight executable—called a container—that can be run in any environment. Docker is the most popular tool for creating and running containers, ensuring consistency across development, testing, and production environments.",
     }
 ];
 
