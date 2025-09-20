@@ -63,7 +63,7 @@ const prompt = ai.definePrompt({
 You will receive backend code in a specific programming language. Your tasks are to:
 1. Provide suggestions for potential bugs.
 2. Provide suggestions for code improvements.
-3. Analyze the code's structure (e.g., simple, complex, monolithic, microservices-oriented, data-heavy, algorithmic) and select the most appropriate image ID from the available options that visually represents this structure.
+3. Analyze the code's structure (e.g., simple, complex, monolithic, microservices-oriented, data-heavy, algorithmic, REST API) and select the most appropriate image ID from the available options that visually represents this structure.
 
 Available Image IDs and their descriptions:
 ${CODE_VISUALIZATION_IMAGES.map(

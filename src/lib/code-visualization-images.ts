@@ -23,5 +23,10 @@ export const CODE_VISUALIZATION_IMAGES = [
         "id": "algorithmic-spiral",
         "url": "https://picsum.photos/seed/algorithmic-spiral/600/400",
         "description": "An abstract, intricate pattern. Good for complex algorithms, recursion, or mathematical computations."
+    },
+    {
+        "id": "rest-api",
+        "url": "https://i.imgur.com/L534G2e.png",
+        "description": "Client-server communication representing a REST API. Use this for code that defines or uses RESTful endpoints."
     }
 ]
