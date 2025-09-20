@@ -59,7 +59,7 @@ const PlaygroundPage = () => {
   }
 
   return (
-    <DragDropContext onDragEnd={onDragEnd}>
+    <DragDropContext onDragEnd={onDragEnd} enableCombine={true}>
       <div className="flex h-[calc(100vh-4rem)] flex-col">
         <header className="border-b p-4 flex justify-between items-center">
           <div>
