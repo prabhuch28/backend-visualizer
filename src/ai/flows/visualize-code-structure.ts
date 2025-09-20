@@ -19,8 +19,6 @@ export type VisualizeCodeStructureInput = z.infer<
   typeof VisualizeCodeStructureInputSchema
 >;
 
-const imageOptions = CODE_VISUALIZATION_IMAGES.map(image => image.id);
-
 const VisualizeCodeStructureOutputSchema = z.object({
   visualization: z
     .string()
