@@ -116,7 +116,7 @@ export default function CodeVisualizerPage() {
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue placeholder="Select a story language" />
-                              </Trigger>
+                              </SelectTrigger>
                             </FormControl>
                             <SelectContent>
                               {storyLanguages.map((lang) => (
