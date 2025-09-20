@@ -1,14 +1,21 @@
 "use client";
 
 import { createContext, useEffect, useState } from "react";
-import type { User } from "firebase/auth";
-import { onAuthStateChanged, signInWithCustomToken } from "firebase/auth";
+import type { User as FirebaseUser } from "firebase/auth";
+import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { Loader } from "lucide-react";
-import { getCustomToken } from "@/lib/actions";
+
+// Mock user type
+type User = {
+  email: string | null;
+  displayName: string | null;
+  photoURL: string | null;
+} | null;
+
 
 type AuthContextType = {
-  user: User | null;
+  user: User;
   loading: boolean;
 };
 
@@ -18,30 +25,26 @@ export const AuthContext = createContext<AuthContextType>({
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<User>(null);
+  const [loading, setLoading] = useState(false); // Set to false as we are not fetching a token
 
-  useEffect(() => {
-    const signInWithServerToken = async () => {
-        const token = await getCustomToken();
-        if (token) {
-            try {
-                await signInWithCustomToken(auth, token);
-            } catch (error) {
-                console.error("Failed to sign in with custom token", error);
-            }
-        }
-    };
-    
-    signInWithServerToken();
+  // This is a mock implementation and we no longer need to check for a real user.
+  // We can decide if we want to show a "logged in" or "logged out" state by default.
+  // For now, it will default to a logged-out state. The login page will navigate
+  // but won't create a persistent session.
 
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
-      setLoading(false);
-    });
+  // If you wanted to simulate a logged-in state across the app for prototyping,
+  // you could set a mock user here like this:
+  //
+  // useEffect(() => {
+  //   setUser({
+  //     email: "test@example.com",
+  //     displayName: "Test User",
+  //     photoURL: null
+  //   });
+  //   setLoading(false);
+  // }, []);
 
-    return () => unsubscribe();
-  }, []);
 
   if (loading) {
     return (

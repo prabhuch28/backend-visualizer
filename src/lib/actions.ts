@@ -2,7 +2,6 @@
 
 import { simplifyConcept, type SimplifyConceptInput } from "@/ai/flows/simplify-backend-concepts";
 import { visualizeCodeStructure, type VisualizeCodeStructureInput } from "@/ai/flows/visualize-code-structure";
-import { auth } from "@/lib/firebase-admin";
 import { cookies } from "next/headers";
 
 export async function handleSimplifyConcept(input: SimplifyConceptInput) {
@@ -27,6 +26,7 @@ export async function handleVisualizeCode(input: VisualizeCodeStructureInput) {
     }
 }
 
+// Mock implementation of handleSignUp
 export async function handleSignUp(data: FormData) {
     const email = data.get('email') as string;
     const password = data.get('password') as string;
@@ -34,48 +34,23 @@ export async function handleSignUp(data: FormData) {
     if (!email || !password) {
         return { error: "Email and password are required." };
     }
-
-    try {
-        const user = await auth.createUser({ email, password });
-        const customToken = await auth.createCustomToken(user.uid);
-        cookies().set("custom-token", customToken, {
-          httpOnly: true,
-          secure: process.env.NODE_ENV === "production",
-          sameSite: "lax",
-          path: "/",
-        });
-        return { user };
-    } catch (error: any) {
-        return { error: error.message };
-    }
+    
+    // Simulate a successful sign-up without calling Firebase
+    console.log(`Mock sign-up for: ${email}`);
+    return { user: { email }, error: null };
 }
 
+// Mock implementation of handleSignIn
 export async function handleSignIn(data: FormData) {
     const email = data.get('email') as string;
-    // Password is not directly used for custom token generation for sign-in with admin SDK.
-    // Client-side verification should happen first, then we generate a token.
-    // For simplicity here, we'll look up the user by email and generate a token.
 
     if (!email) {
         return { error: "Email is required." };
     }
-
-    try {
-        const user = await auth.getUserByEmail(email);
-        const customToken = await auth.createCustomToken(user.uid);
-        cookies().set("custom-token", customToken, {
-          httpOnly: true,
-          secure: process.env.NODE_ENV === "production",
-          sameSite: "lax",
-          path: "/",
-        });
-        return { user };
-    } catch (error: any) {
-         if (error.code === 'auth/user-not-found') {
-            return { error: 'Invalid credentials. Please check your email and password.' };
-        }
-        return { error: 'An unexpected error occurred.' };
-    }
+    
+    // Simulate a successful sign-in without calling Firebase
+    console.log(`Mock sign-in for: ${email}`);
+    return { user: { email }, error: null };
 }
 
 
@@ -89,6 +64,6 @@ export async function handleSignOut() {
 }
 
 export async function getCustomToken() {
-    const token = cookies().get("custom-token")?.value;
-    return token || null;
+    // No-op - always return null in mock mode
+    return null;
 }

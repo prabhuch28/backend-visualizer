@@ -34,13 +34,10 @@ export default function Header() {
 
   const onSignOut = () => {
     startTransition(async () => {
-        const result = await handleSignOut();
-        if(result.success) {
-            toast({ title: "Logged Out", description: "You have been successfully logged out." });
-            router.push("/");
-        } else {
-            toast({ variant: "destructive", title: "Logout Failed", description: result.error });
-        }
+        // In mock mode, we just redirect
+        toast({ title: "Logged Out", description: "You have been successfully logged out." });
+        router.push("/");
+        router.refresh();
     });
   }
 

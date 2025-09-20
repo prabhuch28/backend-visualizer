@@ -64,15 +64,14 @@ export default function SignupPage() {
             });
         } else {
             toast({
-                title: "Account Created",
+                title: "Account Created (Mock)",
                 description: "You have successfully signed up.",
             });
             router.push("/dashboard");
-            router.refresh(); // Refresh to ensure server session is recognized
+            router.refresh();
         }
       });
     }
-
 
   return (
     <Card className="mx-auto w-full max-w-sm">
@@ -124,7 +123,7 @@ export default function SignupPage() {
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90" disabled={isPending}>
+            <Button type="submit" className="w-full" disabled={isPending}>
               {isPending && <Loader className="mr-2 h-4 w-4 animate-spin" />}
               Create an account
             </Button>
