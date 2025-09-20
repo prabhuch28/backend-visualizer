@@ -53,10 +53,10 @@ export default function ApiVisualizerPage() {
     <div className="container mx-auto max-w-7xl py-12 px-4 md:px-6">
       <div className="space-y-4 text-center mb-12">
         <h1 className="font-headline text-4xl font-bold tracking-tighter sm:text-5xl">
-          API Visualizer
+          Code Flow Visualizer
         </h1>
         <p className="text-muted-foreground md:text-xl max-w-3xl mx-auto">
-          Paste your backend code to generate a text-based diagram of your API endpoints.
+          Paste your backend code to generate a symbolic diagram of its execution flow.
         </p>
       </div>
 
@@ -114,7 +114,7 @@ export default function ApiVisualizerPage() {
                     {isPending ? (
                       <><Loader className="mr-2 h-4 w-4 animate-spin" /> Visualizing...</>
                     ) : (
-                      <><Sparkles className="mr-2 h-4 w-4" /> Visualize API</>
+                      <><Sparkles className="mr-2 h-4 w-4" /> Visualize Flow</>
                     )}
                   </Button>
                 </form>
@@ -134,8 +134,8 @@ export default function ApiVisualizerPage() {
                     ) : (
                         <>
                             <Waypoints className="h-16 w-16 text-muted-foreground/50" />
-                            <h3 className="mt-4 font-headline text-xl font-semibold">API Diagram Output</h3>
-                            <p className="mt-2 text-muted-foreground">Your API diagram will appear here.</p>
+                            <h3 className="mt-4 font-headline text-xl font-semibold">Code Flow Diagram</h3>
+                            <p className="mt-2 text-muted-foreground">Your code flow diagram will appear here.</p>
                         </>
                     )}
                 </Card>
@@ -146,7 +146,7 @@ export default function ApiVisualizerPage() {
                 <Card className="animate-in fade-in-50 duration-500">
                     <CardHeader className="flex flex-row items-center gap-3 space-y-0">
                         <Waypoints className="h-6 w-6 text-primary" />
-                        <CardTitle className="font-headline">API Structure Diagram</CardTitle>
+                        <CardTitle className="font-headline">Code Flow Diagram</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div className="bg-muted rounded-lg p-4">

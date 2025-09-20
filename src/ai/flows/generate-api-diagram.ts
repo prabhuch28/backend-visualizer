@@ -21,7 +21,7 @@ export type GenerateApiDiagramInput = z.infer<
 const GenerateApiDiagramOutputSchema = z.object({
   diagram: z
     .string()
-    .describe('The text-based diagram of the REST API structure.'),
+    .describe('The text-based diagram of the code flow.'),
 });
 export type GenerateApiDiagramOutput = z.infer<
   typeof GenerateApiDiagramOutputSchema
@@ -37,26 +37,16 @@ const prompt = ai.definePrompt({
   name: 'generateApiDiagramPrompt',
   input: {schema: GenerateApiDiagramInputSchema},
   output: {schema: GenerateApiDiagramOutputSchema},
-  prompt: `You are an expert at analyzing backend code and creating text-based diagrams of REST APIs.
-Analyze the provided code and generate a diagram that shows the API structure.
+  prompt: `You are an expert at analyzing backend code and creating symbolic diagrams of the code's flow.
+Analyze the provided code and generate a diagram that shows the code execution flow using symbols.
 
-The diagram should look like this example:
-
-Client
-   |
-   v
-/api/users  -------------------------------
-   |   GET    -> Get all users -> JSON list
-   |   GET ID -> Get user by ID -> JSON user
-   |   POST   -> Create new user -> JSON new user
-   |   PUT    -> Update user -> JSON updated user
-   |   DELETE -> Remove user -> Success message
+Use symbols like '>>', '-->', '()', '[]', '{...}', and '////!' to represent the flow, function calls, data structures, logic blocks, and side effects.
 
 Language: {{{language}}}
 Code:
 '''{{{code}}}'''
 
-Generate the diagram based on the routes defined in the code. Only return the diagram.
+Generate a symbolic flow diagram based on the provided code.
 `,
 });
 
