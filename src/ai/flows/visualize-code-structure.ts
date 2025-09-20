@@ -54,7 +54,7 @@ Language: {{{language}}}
 Code:
 '''{{{code}}}'''
 
-Return your analysis as a JSON object with the following structure: { "imageId": "..." }`,
+Return ONLY the JSON object with the "imageId" field. Do not include any other text, markdown formatting, or explanations. For example: { "imageId": "..." }`,
 });
 
 const visualizeCodeStructureFlow = ai.defineFlow(
@@ -65,7 +65,13 @@ const visualizeCodeStructureFlow = ai.defineFlow(
   },
   async input => {
     const response = await prompt(input);
-    const textOutput = response.text;
+    let textOutput = response.text;
+    
+    // Clean up potential markdown formatting from the AI response
+    const jsonMatch = textOutput.match(/\{[\s\S]*\}/);
+    if (jsonMatch) {
+      textOutput = jsonMatch[0];
+    }
     
     let parsedOutput;
     try {
