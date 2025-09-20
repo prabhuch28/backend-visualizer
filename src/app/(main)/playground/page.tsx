@@ -123,27 +123,29 @@ const PlaygroundPage = () => {
                             {canvasComponents.map((component, index) => (
                                 <Draggable key={component.instanceId} draggableId={component.instanceId} index={index}>
                                     {(provided) => (
-                                         <div className="mb-4" ref={provided.innerRef} {...provided.draggableProps} {...provided.dragHandleProps}>
-                                            <Card className="w-full max-w-md mx-auto relative group">
-                                                <CardContent className="p-4 flex items-center gap-4">
-                                                    <GripVertical className="h-5 w-5 text-muted-foreground" />
-                                                    <component.icon className="h-6 w-6 text-primary" />
-                                                    <span className="text-lg font-medium">{component.name}</span>
-                                                </CardContent>
-                                                <Button 
-                                                    variant="ghost" 
-                                                    size="icon" 
-                                                    className="absolute top-1/2 -translate-y-1/2 right-2 h-8 w-8 opacity-0 group-hover:opacity-100"
-                                                    onClick={() => removeComponent(component.instanceId)}
-                                                >
-                                                    <Trash2 className="h-4 w-4" />
-                                                </Button>
-                                            </Card>
-                                             {index < canvasComponents.length - 1 && (
-                                                <div className="flex justify-center my-2">
-                                                    <ArrowRight className="h-8 w-8 text-muted-foreground/50" />
-                                                </div>
-                                            )}
+                                         <div ref={provided.innerRef} {...provided.draggableProps} {...provided.dragHandleProps}>
+                                            <div className="flex flex-col items-center">
+                                                <Card className="w-full max-w-md mx-auto relative group">
+                                                    <CardContent className="p-4 flex items-center gap-4">
+                                                        <GripVertical className="h-5 w-5 text-muted-foreground" />
+                                                        <component.icon className="h-6 w-6 text-primary" />
+                                                        <span className="text-lg font-medium">{component.name}</span>
+                                                    </CardContent>
+                                                    <Button 
+                                                        variant="ghost" 
+                                                        size="icon" 
+                                                        className="absolute top-1/2 -translate-y-1/2 right-2 h-8 w-8 opacity-0 group-hover:opacity-100"
+                                                        onClick={() => removeComponent(component.instanceId)}
+                                                    >
+                                                        <Trash2 className="h-4 w-4" />
+                                                    </Button>
+                                                </Card>
+                                                {index < canvasComponents.length - 1 && (
+                                                    <div className="flex justify-center my-4">
+                                                        <ArrowRight className="h-8 w-8 text-muted-foreground/50" />
+                                                    </div>
+                                                )}
+                                            </div>
                                         </div>
                                     )}
                                 </Draggable>
